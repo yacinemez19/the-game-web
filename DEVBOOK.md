@@ -3,7 +3,6 @@
 ## 1. OBJECTIF & CONTEXTE
 
 Restructurer l'interface du jeu (SvelteKit) pour correspondre à la maquette "Dark Horror/Grunge".
-**Changement majeur :** Abandon de TailwindCSS. Utilisation exclusive du **CSS Scoped Svelte** (`<style>`) et des **Variables CSS** pour un contrôle pixel-perfect.
 
 **Assets fournis :**
 
@@ -17,8 +16,6 @@ Restructurer l'interface du jeu (SvelteKit) pour correspondre à la maquette "Da
 ## 2. CONFIGURATION GLOBALE (CSS & Viewport)
 
 ### Fichier Global (`app.css`)
-
-Au lieu d'un reset Tailwind, nous utiliserons un reset minimal et des variables globales.
 
 ```css
 :root {
