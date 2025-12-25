@@ -102,7 +102,7 @@
 		<!-- Portrait Warning -->
 		<div id="portrait-warning">
 			<span class="icon">📱↔️</span>
-			<span class="title">Tournez votre écran</span>
+			<span class="title">Tournez votre ecran</span>
 			<span class="message">Ce jeu nécessite le mode paysage</span>
 		</div>
 

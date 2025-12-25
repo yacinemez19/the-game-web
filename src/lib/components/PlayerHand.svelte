@@ -19,34 +19,34 @@
 	}
 </script>
 
-<div class="player-hand-container">
-	<!-- Turn info bar -->
-	<div class="turn-bar">
-		<div class="turn-status">
-			{#if isMyTurn}
-				<span class="turn-indicator active">
-					<span class="pulse-dot"></span>
-					Votre tour
-				</span>
-				<span class="cards-played">
-					{cardsPlayed}/{minCardsToPlay} jouées
-				</span>
-			{:else}
-				<span class="turn-indicator waiting">En attente...</span>
-			{/if}
-		</div>
-
+<!-- Turn info bar -->
+<div class="turn-bar">
+	<div class="turn-status">
 		{#if isMyTurn}
-			<button class="btn-end-turn" disabled={!canEndTurn} on:click={onEndTurn}>
-				{#if canEndTurn}
-					Terminer le tour
-				{:else}
-					Jouez au moins {minCardsToPlay} cartes
-				{/if}
-			</button>
+			<span class="turn-indicator active">
+				<span class="pulse-dot"></span>
+				Tour
+			</span>
+			<span class="cards-played">
+				{cardsPlayed}/{minCardsToPlay}
+			</span>
+		{:else}
+			<span class="turn-indicator waiting">Attente</span>
 		{/if}
 	</div>
 
+	{#if isMyTurn}
+		<button class="btn-end-turn" disabled={!canEndTurn} on:click={onEndTurn}>
+			{#if canEndTurn}
+				Terminer
+			{:else}
+				Jouez au moins {minCardsToPlay} cartes
+			{/if}
+		</button>
+	{/if}
+</div>
+
+<div class="player-hand-container">
 	<!-- Fan of cards with CSS-calculated positioning -->
 	<ul class="hand-fan">
 		{#each cards as card, index (card + '-' + index)}
@@ -83,39 +83,39 @@
 	}
 
 	.turn-bar {
-		position: absolute;
-		top: 0;
+		position: fixed;
+		top: 1rem;
 		left: 50%;
 		transform: translateX(-50%);
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
-		padding: 0.75rem 1.5rem;
-		background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(42, 42, 42, 0.9) 100%);
-		backdrop-filter: blur(10px);
-		border: 2px solid rgba(139, 0, 0, 0.4);
-		border-radius: 8px;
-		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+		gap: 0.75rem;
+		padding: 0.4rem 0.8rem;
+		background: linear-gradient(135deg, rgba(20, 20, 20, 0.95) 0%, rgba(35, 35, 35, 0.9) 100%);
+		backdrop-filter: blur(8px);
+		border: 1px solid rgba(139, 0, 0, 0.5);
+		border-radius: 6px;
+		box-shadow: 0 4px 15px rgba(0, 0, 0, 0.9);
 		pointer-events: auto;
-		z-index: 60;
+		z-index: 100;
 	}
 
 	.turn-status {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.75rem;
 	}
 
 	.turn-indicator {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1rem;
+		gap: 0.4rem;
+		padding: 0.4rem 0.75rem;
 		border-radius: 6px;
-		font-size: 0.875rem;
+		font-size: 0.75rem;
 		font-weight: 700;
 		text-transform: uppercase;
-		letter-spacing: 1px;
+		letter-spacing: 0.5px;
 	}
 
 	.turn-indicator.active {
@@ -134,8 +134,8 @@
 	}
 
 	.pulse-dot {
-		width: 8px;
-		height: 8px;
+		width: 6px;
+		height: 6px;
 		background: var(--crimson);
 		border-radius: 50%;
 		box-shadow:
@@ -145,7 +145,7 @@
 	}
 
 	.cards-played {
-		font-size: 0.75rem;
+		font-size: 0.7rem;
 		color: rgba(224, 224, 224, 0.6);
 		font-weight: 600;
 	}
@@ -249,8 +249,8 @@
 	}
 
 	.btn-end-turn {
-		padding: 10px 20px;
-		font-size: 14px;
+		padding: 8px 16px;
+		font-size: 12px;
 		font-weight: 700;
 		border: 2px solid var(--blood-red);
 		border-radius: 6px;
@@ -262,7 +262,7 @@
 			0 4px 15px 0 var(--blood-glow),
 			inset 0 1px 0 rgba(255, 255, 255, 0.1);
 		text-transform: uppercase;
-		letter-spacing: 1px;
+		letter-spacing: 0.5px;
 		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 	}
 
