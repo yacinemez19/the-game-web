@@ -9,153 +9,115 @@
 <div class="opponent-display" class:active={isActive}>
 	<div class="opponent-header">
 		<span class="opponent-name">{player.username}</span>
-		<span class="opponent-card-count">{player.handCount} cartes</span>
+		{#if isActive}
+			<span class="active-badge">
+				<span class="pulse-dot"></span>
+			</span>
+		{/if}
 	</div>
 
 	<div class="opponent-cards">
-		{#each Array(Math.min(player.handCount, 8)) as _, i (i)}
+		{#each Array(Math.min(player.handCount, 6)) as _, i (i)}
 			<div class="opponent-card" style="--card-index: {i}">
 				<Card value={null} isSmall={true} />
 			</div>
 		{/each}
-		{#if player.handCount > 8}
-			<div class="opponent-card-overflow">+{player.handCount - 8}</div>
+		{#if player.handCount > 6}
+			<div class="opponent-card-overflow">+{player.handCount - 6}</div>
 		{/if}
 	</div>
 
-	{#if isActive}
-		<div class="active-indicator">
-			<span class="active-pulse"></span>
-			<span class="active-text">Son tour</span>
-		</div>
-	{/if}
+	<div class="opponent-info">
+		<span class="card-count">{player.handCount} cartes</span>
+	</div>
 </div>
 
 <style>
 	.opponent-display {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
-		background: linear-gradient(135deg, rgba(26, 26, 26, 0.9) 0%, rgba(42, 42, 42, 0.85) 100%);
-		backdrop-filter: blur(8px);
-		border: 2px solid rgba(139, 0, 0, 0.25);
+		gap: 0.5rem;
+		padding: 0.75rem;
+		background: linear-gradient(135deg, rgba(26, 26, 26, 0.85) 0%, rgba(42, 42, 42, 0.8) 100%);
+		backdrop-filter: blur(6px);
+		border: 2px solid rgba(139, 0, 0, 0.2);
 		border-radius: 8px;
-		box-shadow:
-			0 4px 16px 0 rgba(0, 0, 0, 0.7),
-			inset 0 1px 0 rgba(139, 0, 0, 0.15);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
 		transition: all 0.3s ease;
-		position: relative;
-		min-width: 200px;
+		min-width: 140px;
 	}
 
 	.opponent-display.active {
-		border-color: var(--crimson);
+		border-color: var(--crimson, #dc143c);
 		box-shadow:
-			0 4px 16px 0 rgba(0, 0, 0, 0.8),
-			0 0 30px rgba(220, 20, 60, 0.5),
-			inset 0 1px 0 rgba(220, 20, 60, 0.2);
-		animation: active-pulse 2s ease-in-out infinite;
+			0 4px 12px rgba(0, 0, 0, 0.7),
+			0 0 25px rgba(220, 20, 60, 0.4);
 	}
 
 	.opponent-header {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
 		gap: 0.5rem;
 	}
 
 	.opponent-name {
-		font-weight: 700;
-		font-size: 1rem;
-		color: var(--text-primary);
-		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+		font-family: var(--font-ui, 'Oswald', sans-serif);
+		font-weight: 600;
+		font-size: 0.9rem;
+		color: var(--text-primary, #e0e0e0);
 		text-transform: uppercase;
 		letter-spacing: 0.5px;
 	}
 
-	.opponent-card-count {
-		font-size: 0.875rem;
-		color: rgba(224, 224, 224, 0.6);
-		font-weight: 600;
+	.active-badge {
+		display: flex;
+		align-items: center;
+	}
+
+	.pulse-dot {
+		width: 8px;
+		height: 8px;
+		background: var(--crimson, #dc143c);
+		border-radius: 50%;
+		box-shadow:
+			0 0 8px rgba(220, 20, 60, 0.8),
+			0 0 16px rgba(220, 20, 60, 0.5);
+		animation: pulse-beat 1s ease-in-out infinite;
 	}
 
 	.opponent-cards {
 		display: flex;
-		gap: 0.25rem;
+		gap: 0.15rem;
 		justify-content: center;
-		align-items: center;
 		flex-wrap: wrap;
-		position: relative;
-		min-height: 60px;
 	}
 
 	.opponent-card {
-		position: relative;
-		animation: card-fan-in 0.4s ease-out;
-		animation-delay: calc(var(--card-index) * 0.05s);
-		transform-origin: bottom center;
+		transform: scale(0.9);
 	}
 
 	.opponent-card-overflow {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 40px;
-		height: 57px;
+		width: 35px;
+		height: 50px;
 		background: rgba(139, 0, 0, 0.3);
-		border: 2px solid rgba(139, 0, 0, 0.5);
+		border: 1px solid rgba(139, 0, 0, 0.5);
 		border-radius: 4px;
+		font-size: 0.7rem;
+		font-weight: 700;
+		color: var(--text-blood, #ff4444);
+	}
+
+	.opponent-info {
+		text-align: center;
+	}
+
+	.card-count {
 		font-size: 0.75rem;
-		font-weight: 700;
-		color: var(--text-blood);
-		text-shadow: 0 0 5px rgba(139, 0, 0, 0.8);
-	}
-
-	.active-indicator {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		justify-content: center;
-		margin-top: 0.25rem;
-	}
-
-	.active-pulse {
-		width: 10px;
-		height: 10px;
-		background: var(--crimson);
-		border-radius: 50%;
-		box-shadow:
-			0 0 10px rgba(220, 20, 60, 0.8),
-			0 0 20px rgba(220, 20, 60, 0.6);
-		animation: pulse-beat 1s ease-in-out infinite;
-	}
-
-	.active-text {
-		font-size: 0.875rem;
-		font-weight: 700;
-		color: var(--text-blood);
-		text-transform: uppercase;
-		letter-spacing: 1px;
-		text-shadow:
-			0 0 5px rgba(139, 0, 0, 0.8),
-			0 2px 4px rgba(0, 0, 0, 0.8);
-	}
-
-	@keyframes active-pulse {
-		0%,
-		100% {
-			box-shadow:
-				0 4px 16px 0 rgba(0, 0, 0, 0.8),
-				0 0 30px rgba(220, 20, 60, 0.5),
-				inset 0 1px 0 rgba(220, 20, 60, 0.2);
-		}
-		50% {
-			box-shadow:
-				0 4px 16px 0 rgba(0, 0, 0, 0.8),
-				0 0 45px rgba(220, 20, 60, 0.7),
-				inset 0 1px 0 rgba(220, 20, 60, 0.3);
-		}
+		color: rgba(224, 224, 224, 0.5);
+		font-weight: 500;
 	}
 
 	@keyframes pulse-beat {
@@ -165,19 +127,8 @@
 			opacity: 1;
 		}
 		50% {
-			transform: scale(1.2);
-			opacity: 0.8;
-		}
-	}
-
-	@keyframes card-fan-in {
-		from {
-			opacity: 0;
-			transform: translateY(-10px) scale(0.8);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0) scale(1);
+			transform: scale(1.3);
+			opacity: 0.7;
 		}
 	}
 </style>

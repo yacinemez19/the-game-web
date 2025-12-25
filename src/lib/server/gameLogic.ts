@@ -23,10 +23,10 @@ export class GameRoom {
             currentPlayerIndex: 0,
             deckRemaining: 0,
             piles: [
-                { id: 'up_1', type: 'ASCENDING', topCard: 1 },
-                { id: 'up_2', type: 'ASCENDING', topCard: 1 },
-                { id: 'down_1', type: 'DESCENDING', topCard: 100 },
-                { id: 'down_2', type: 'DESCENDING', topCard: 100 }
+                { id: 'up_1', type: 'ASCENDING', topCard: null },
+                { id: 'up_2', type: 'ASCENDING', topCard: null },
+                { id: 'down_1', type: 'DESCENDING', topCard: null },
+                { id: 'down_2', type: 'DESCENDING', topCard: null }
             ],
             turnStats: {
                 cardsPlayed: 0
@@ -107,6 +107,9 @@ export class GameRoom {
     validateMove(cardValue: CardValue, pileId: string): boolean {
         const pile = this.state.piles.find(p => p.id === pileId);
         if (!pile) return false;
+
+        // Si la pile est vide (topCard === null), n'importe quelle carte est valide
+        if (pile.topCard === null) return true;
 
         if (pile.type === 'ASCENDING') {
             // Règle : carte > topCard OU carte = topCard - 10 (trick arrière)

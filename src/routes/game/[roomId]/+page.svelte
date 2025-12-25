@@ -98,7 +98,14 @@
 </svelte:head>
 
 {#if $gameState && $gameState.status === 'PLAYING'}
-	<div class="game-container">
+	<div class="game-screen">
+		<!-- Portrait Warning -->
+		<div id="portrait-warning">
+			<span class="icon">📱↔️</span>
+			<span class="title">Tournez votre écran</span>
+			<span class="message">Ce jeu nécessite le mode paysage</span>
+		</div>
+
 		<!-- Error notification -->
 		{#if showError && $lastError}
 			<div class="error-notification" transition:fly={{ y: -20, duration: 300 }}>
@@ -106,93 +113,83 @@
 			</div>
 		{/if}
 
-		<!-- Game board -->
-		<div class="game-board">
-			<!-- Opponents row -->
-			<div class="opponents-row">
-				{#each opponents.slice(0, 3) as opponent, i}
-					<div class="opponent-zone opponent-{i + 1}">
-						<OpponentDisplay
-							player={opponent}
-							isActive={$gameState.players[$gameState.currentPlayerIndex]?.socketId ===
-								opponent.socketId}
-						/>
-					</div>
-				{/each}
-			</div>
-
-			<!-- Center area: Deck + Piles -->
-			<div class="center-row">
-				<!-- Deck on the left -->
-				<div class="deck-zone">
-					<DeckDisplay remaining={$gameState.deckRemaining} />
-				</div>
-
-				<!-- 4 piles in center -->
-				<div class="piles-grid">
-					{#each $gameState.piles as pile}
-						<div
-							class="pile-zone"
-							on:dragover={(e) => handleDragOver(e, pile.id)}
-							on:dragleave={handleDragLeave}
-							on:drop={(e) => handleDrop(e, pile.id)}
-							role="region"
-							aria-label="Pile {pile.id}"
-						>
-							<Pile {pile} isDragOver={dragOverPileId === pile.id} />
-						</div>
-					{/each}
-				</div>
-
-				<!-- Empty space on the right for symmetry -->
-				<div class="deck-zone"></div>
-			</div>
-
-			<!-- Player hand at bottom -->
-			<div class="player-hand-zone">
-				<PlayerHand
-					cards={myHand}
-					{cardsPlayed}
-					minCardsToPlay={minCards}
-					{isMyTurn}
-					onEndTurn={handleEndTurn}
-					onDragStart={handleDragStart}
-				/>
-			</div>
+		<!-- Title & Branding (Top Right) -->
+		<div class="branding">
+			<h1 class="title">The Game</h1>
+			<p class="subtitle">...n'est pas votre ami</p>
 		</div>
+
+		<!-- Deck (Bottom Right) -->
+		<div class="deck-zone">
+			<DeckDisplay remaining={$gameState.deckRemaining} />
+		</div>
+
+		<!-- Piles (Left Side) -->
+		<div class="piles-zone">
+			{#each $gameState.piles as pile, index}
+				<div
+					class="pile-wrapper"
+					on:dragover={(e) => handleDragOver(e, pile.id)}
+					on:dragleave={handleDragLeave}
+					on:drop={(e) => handleDrop(e, pile.id)}
+					role="region"
+					aria-label="Pile {pile.id}"
+				>
+					<Pile {pile} isDragOver={dragOverPileId === pile.id} />
+				</div>
+			{/each}
+		</div>
+
+		<!-- Opponents (Top Area) -->
+		<div class="opponents-zone">
+			{#each opponents.slice(0, 3) as opponent, i}
+				<div class="opponent-wrapper opponent-{i + 1}">
+					<OpponentDisplay
+						player={opponent}
+						isActive={$gameState.players[$gameState.currentPlayerIndex]?.socketId ===
+							opponent.socketId}
+					/>
+				</div>
+			{/each}
+		</div>
+
+		<!-- Player Hand (Bottom Center) -->
+		<PlayerHand
+			cards={myHand}
+			{cardsPlayed}
+			minCardsToPlay={minCards}
+			{isMyTurn}
+			onEndTurn={handleEndTurn}
+			onDragStart={handleDragStart}
+		/>
 	</div>
 {:else if $gameState && $gameState.status === 'VICTORY'}
-	<div class="min-h-screen flex items-center justify-center p-4">
-		<div class="glass-card p-8 text-center animate-fade-in">
-			<h1 style="color: var(--success-color); margin-bottom: 1rem;">🎉 VICTOIRE !</h1>
-			<p style="font-size: 1.25rem; color: rgba(255, 255, 255, 0.8);">
-				Félicitations ! Vous avez gagné !
-			</p>
-			<button on:click={() => goto('/')} class="btn-primary mt-8">Nouvelle Partie</button>
+	<div class="end-screen">
+		<div class="end-card victory">
+			<h1>🎉 VICTOIRE !</h1>
+			<p>Félicitations ! Vous avez gagné !</p>
+			<button on:click={() => goto('/')} class="btn-primary">Nouvelle Partie</button>
 		</div>
 	</div>
 {:else if $gameState && $gameState.status === 'DEFEAT'}
-	<div class="min-h-screen flex items-center justify-center p-4">
-		<div class="glass-card p-8 text-center animate-fade-in">
-			<h1 style="color: var(--error-color); margin-bottom: 1rem;">😢 DÉFAITE</h1>
-			<p style="font-size: 1.25rem; color: rgba(255, 255, 255, 0.8);">
-				Dommage ! Vous avez perdu...
-			</p>
-			<button on:click={() => goto('/')} class="btn-primary mt-8">Nouvelle Partie</button>
+	<div class="end-screen">
+		<div class="end-card defeat">
+			<h1>💀 DÉFAITE</h1>
+			<p>Dommage ! Vous avez perdu...</p>
+			<button on:click={() => goto('/')} class="btn-primary">Nouvelle Partie</button>
 		</div>
 	</div>
 {/if}
 
 <style>
-	.game-container {
-		min-height: 100vh;
-		padding: 1.5rem;
+	.game-screen {
+		width: 100vw;
+		height: 100vh;
 		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		overflow: hidden;
 	}
 
+	/* Error notification */
 	.error-notification {
 		position: fixed;
 		top: 2rem;
@@ -210,92 +207,174 @@
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 1px;
-		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
 	}
 
-	.game-board {
-		width: 100%;
-		max-width: 1400px;
-		display: grid;
-		grid-template-rows: auto 1fr auto;
-		gap: 2rem;
-		position: relative;
-		z-index: 2;
+	/* Branding - Top Right */
+	.branding {
+		position: absolute;
+		top: 5vh;
+		right: 5vw;
+		text-align: right;
+		z-index: 30;
 	}
 
-	.opponents-row {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 1.5rem;
-		justify-items: center;
+	.branding .title {
+		font-family: var(--font-horror, 'Nosifer', cursive);
+		font-size: 6vh;
+		color: var(--color-blood, #8a0b0b);
+		text-shadow: 2px 2px 10px black;
+		transform: rotate(-2deg);
+		margin: 0;
+		line-height: 1;
 	}
 
-	.opponent-zone {
-		width: 100%;
-		max-width: 280px;
+	.branding .subtitle {
+		font-family: var(--font-typewriter, 'Special Elite', monospace);
+		font-size: 2vh;
+		color: var(--color-bone, #e5e5e5);
+		opacity: 0.8;
+		margin-top: 0.5rem;
 	}
 
-	.center-row {
-		display: grid;
-		grid-template-columns: 200px 1fr 200px;
-		gap: 2rem;
-		align-items: center;
-	}
-
+	/* Deck Zone - Bottom Right */
 	.deck-zone {
+		position: absolute;
+		bottom: 5vh;
+		right: 5vw;
+		z-index: 20;
+	}
+
+	/* Piles Zone - Left Side */
+	.piles-zone {
+		position: absolute;
+		left: 5vw;
+		top: 50%;
+		transform: translateY(-50%);
 		display: flex;
-		justify-content: center;
-		align-items: center;
+		flex-direction: column;
+		gap: 3vh;
+		z-index: 20;
 	}
 
-	.piles-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		grid-template-rows: repeat(2, 1fr);
-		gap: 1.5rem;
-		justify-items: center;
-		align-items: center;
+	.pile-wrapper {
+		transition: transform 0.2s ease;
 	}
 
-	.pile-zone {
-		width: 100%;
-		max-width: 250px;
-	}
-
-	.player-hand-zone {
+	/* Opponents Zone - Top */
+	.opponents-zone {
+		position: absolute;
+		top: 2vh;
+		left: 2vw;
 		display: flex;
-		justify-content: center;
+		gap: 2vw;
+		z-index: 40;
 	}
 
-	/* Responsive adjustments */
-	@media (max-width: 1200px) {
-		.center-row {
-			grid-template-columns: 1fr;
+	.opponent-wrapper {
+		transition: transform 0.3s ease;
+	}
+
+	/* End screens */
+	.end-screen {
+		width: 100vw;
+		height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+	}
+
+	.end-card {
+		text-align: center;
+		padding: 3rem 4rem;
+		background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(42, 42, 42, 0.9) 100%);
+		backdrop-filter: blur(10px);
+		border: 3px solid rgba(139, 0, 0, 0.4);
+		border-radius: 12px;
+		box-shadow: 0 8px 40px rgba(0, 0, 0, 0.8);
+	}
+
+	.end-card h1 {
+		font-family: var(--font-horror, 'Nosifer', cursive);
+		font-size: 3rem;
+		margin-bottom: 1rem;
+	}
+
+	.end-card.victory h1 {
+		color: var(--color-blood);
+		text-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+	}
+
+	.end-card.defeat h1 {
+		color: var(--crimson);
+		text-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
+	}
+
+	.end-card p {
+		font-family: var(--font-typewriter, 'Special Elite', monospace);
+		font-size: 1.25rem;
+		color: var(--color-bone);
+		margin-bottom: 2rem;
+	}
+
+	.btn-primary {
+		padding: 14px 28px;
+		font-size: 16px;
+		font-weight: 700;
+		border: 2px solid var(--blood-red);
+		border-radius: 4px;
+		background: linear-gradient(135deg, var(--dark-red) 0%, var(--blood-red) 100%);
+		color: var(--text-primary);
+		cursor: pointer;
+		transition: all 0.3s ease;
+		box-shadow: 0 4px 15px 0 var(--blood-glow);
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	.btn-primary:hover {
+		transform: translateY(-2px);
+		box-shadow:
+			0 6px 25px 0 var(--blood-glow),
+			0 0 30px var(--red-glow);
+		border-color: var(--crimson);
+	}
+
+	/* Portrait warning included in global styles, but also add here as fallback */
+	#portrait-warning {
+		display: none;
+	}
+
+	@media (orientation: portrait) {
+		#portrait-warning {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: var(--color-black-void, #0a0a0a);
+			z-index: 9999;
 			gap: 1.5rem;
 		}
 
-		.deck-zone:first-child {
-			order: -1;
+		#portrait-warning .icon {
+			font-size: 4rem;
 		}
 
-		.deck-zone:last-child {
-			display: none;
-		}
-	}
-
-	@media (max-width: 768px) {
-		.game-board {
-			gap: 1rem;
+		#portrait-warning .title {
+			font-family: var(--font-horror, 'Nosifer', cursive);
+			font-size: 1.5rem;
+			color: var(--color-blood, #8a0b0b);
 		}
 
-		.opponents-row {
-			grid-template-columns: 1fr;
-			gap: 0.75rem;
-		}
-
-		.piles-grid {
-			grid-template-columns: 1fr 1fr;
-			gap: 0.75rem;
+		#portrait-warning .message {
+			font-family: var(--font-typewriter, 'Special Elite', monospace);
+			font-size: 1rem;
+			color: var(--color-bone, #e5e5e5);
 		}
 	}
 </style>

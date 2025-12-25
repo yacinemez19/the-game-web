@@ -13,7 +13,7 @@ export interface Player {
 export interface Pile {
     id: 'up_1' | 'up_2' | 'down_1' | 'down_2';
     type: 'ASCENDING' | 'DESCENDING';
-    topCard: CardValue;      // 1 ou 100 par défaut
+    topCard: CardValue | null;  // null au début, puis CardValue après première carte
 }
 
 export interface GameState {

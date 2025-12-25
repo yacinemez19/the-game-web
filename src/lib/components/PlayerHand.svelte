@@ -20,11 +20,8 @@
 </script>
 
 <div class="player-hand-container">
-	<div class="hand-header">
-		<div class="hand-info">
-			<span class="hand-title">Votre main</span>
-			<span class="hand-count">{cards.length} cartes</span>
-		</div>
+	<!-- Turn info bar -->
+	<div class="turn-bar">
 		<div class="turn-status">
 			{#if isMyTurn}
 				<span class="turn-indicator active">
@@ -38,104 +35,75 @@
 				<span class="turn-indicator waiting">En attente...</span>
 			{/if}
 		</div>
+
+		{#if isMyTurn}
+			<button class="btn-end-turn" disabled={!canEndTurn} on:click={onEndTurn}>
+				{#if canEndTurn}
+					Terminer le tour
+				{:else}
+					Jouez au moins {minCardsToPlay} cartes
+				{/if}
+			</button>
+		{/if}
 	</div>
 
-	<div class="player-hand">
+	<!-- Fan of cards with CSS-calculated positioning -->
+	<ul class="hand-fan">
 		{#each cards as card, index (card + '-' + index)}
-			<div
-				class="hand-card"
+			<li
+				class="hand-card-slot"
+				style="--index: {index}"
 				draggable={isMyTurn}
 				on:dragstart={(e) => handleCardDragStart(card, e)}
 				role="button"
 				tabindex="0"
 			>
 				<Card value={card} isDraggable={isMyTurn} />
-			</div>
+			</li>
 		{/each}
-	</div>
-
-	{#if isMyTurn}
-		<button class="btn-end-turn" disabled={!canEndTurn} on:click={onEndTurn}>
-			{#if canEndTurn}
-				Terminer le tour
-			{:else}
-				Jouez au moins {minCardsToPlay} cartes
-			{/if}
-		</button>
-	{/if}
+	</ul>
 </div>
 
 <style>
-	.player-hand-container {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-		padding: 1.5rem;
-		background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(42, 42, 42, 0.9) 100%);
-		backdrop-filter: blur(10px);
-		border: 3px solid rgba(139, 0, 0, 0.3);
-		border-radius: 12px;
-		box-shadow:
-			0 8px 32px 0 rgba(0, 0, 0, 0.8),
-			inset 0 1px 0 rgba(139, 0, 0, 0.2);
-		position: relative;
-		max-width: 100%;
+	@keyframes hover-float {
+		to {
+			translate: 0px 8px;
+		}
 	}
 
-	.player-hand-container::before {
-		content: '';
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
+	.player-hand-container {
+		position: fixed;
 		bottom: 0;
-		background: repeating-linear-gradient(
-			0deg,
-			transparent,
-			transparent 2px,
-			rgba(139, 0, 0, 0.03) 2px,
-			rgba(139, 0, 0, 0.03) 4px
-		);
-		border-radius: 12px;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 100vw;
+		height: 35vh;
+		z-index: 50;
 		pointer-events: none;
 	}
 
-	.hand-header {
+	.turn-bar {
+		position: absolute;
+		top: 0;
+		left: 50%;
+		transform: translateX(-50%);
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		flex-wrap: wrap;
-		gap: 1rem;
-		position: relative;
-		z-index: 2;
-	}
-
-	.hand-info {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.hand-title {
-		font-size: 1.25rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 1px;
-		color: var(--text-primary);
-		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-	}
-
-	.hand-count {
-		font-size: 0.875rem;
-		color: rgba(224, 224, 224, 0.6);
-		font-weight: 600;
+		gap: 1.5rem;
+		padding: 0.75rem 1.5rem;
+		background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(42, 42, 42, 0.9) 100%);
+		backdrop-filter: blur(10px);
+		border: 2px solid rgba(139, 0, 0, 0.4);
+		border-radius: 8px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+		pointer-events: auto;
+		z-index: 60;
 	}
 
 	.turn-status {
 		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		align-items: flex-end;
+		align-items: center;
+		gap: 1rem;
 	}
 
 	.turn-indicator {
@@ -157,7 +125,6 @@
 		text-shadow:
 			0 0 5px rgba(139, 0, 0, 0.8),
 			0 2px 4px rgba(0, 0, 0, 0.8);
-		animation: active-glow 2s ease-in-out infinite;
 	}
 
 	.turn-indicator.waiting {
@@ -183,34 +150,107 @@
 		font-weight: 600;
 	}
 
-	.player-hand {
+	/* Optimized fan layout with CSS variables */
+	.hand-fan {
+		--cards: 8;
+		--curvature: 75deg;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		position: absolute;
+		bottom: 0;
+		width: 100%;
 		display: flex;
-		gap: 1rem;
 		justify-content: center;
-		align-items: center;
-		flex-wrap: wrap;
-		min-height: 180px;
-		padding: 1rem;
-		position: relative;
-		z-index: 2;
+		transform: translateY(12vmin);
+		transform-style: preserve-3d;
+		pointer-events: auto;
 	}
 
-	.hand-card {
-		transition: all 0.3s ease;
-		cursor: grab;
+	/* Dynamic card count detection */
+	.hand-fan:has(li:nth-child(1):last-child) {
+		--cards: 1;
+	}
+	.hand-fan:has(li:nth-child(2):last-child) {
+		--cards: 2;
+	}
+	.hand-fan:has(li:nth-child(3):last-child) {
+		--cards: 3;
+	}
+	.hand-fan:has(li:nth-child(4):last-child) {
+		--cards: 4;
+	}
+	.hand-fan:has(li:nth-child(5):last-child) {
+		--cards: 5;
+	}
+	.hand-fan:has(li:nth-child(6):last-child) {
+		--cards: 6;
+	}
+	.hand-fan:has(li:nth-child(7):last-child) {
+		--cards: 7;
+	}
+	.hand-fan:has(li:nth-child(8):last-child) {
+		--cards: 8;
 	}
 
-	.hand-card:active {
+	.hand-card-slot {
+		--curve: calc(var(--curvature) * ((var(--index) - (var(--cards) - 1) / 2) / var(--cards)));
+		position: absolute;
+		flex: 0 0 auto;
+		width: 9vw;
+		max-width: 12vh;
+		aspect-ratio: 2/3;
+		transform-origin: 50% 100%;
+		transform: rotate(var(--curve)) translateY(-200%);
+		transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+		cursor: pointer;
+		transform-style: preserve-3d;
+	}
+
+	/* Card visual styling within slot */
+	.hand-card-slot :global(.card) {
+		width: 100%;
+		height: 100%;
+		transition:
+			all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+			translate 0s;
+		box-shadow:
+			0px 4px 10px rgba(139, 0, 0, 0),
+			2px 2px 5px rgba(0, 0, 0, 0.8);
+	}
+
+	/* Hover: Pop card up, counter-rotate, scale up, and add glow */
+	.hand-card-slot:hover {
+		animation: hover-float 1s ease-in-out infinite alternate forwards;
+		z-index: 100;
+	}
+
+	.hand-card-slot:hover :global(.card) {
+		transform: translateY(-50%) rotate(calc(var(--curve) * -1)) scale(1.25);
+		box-shadow:
+			0px 8px 25px rgba(220, 20, 60, 0.6),
+			0px 4px 15px rgba(139, 0, 0, 0.8),
+			0 0 40px rgba(220, 20, 60, 0.4);
+		translate: 0px 0px 2px;
+	}
+
+	.hand-card-slot:hover :global(.card-front),
+	.hand-card-slot:hover :global(.card-back) {
+		border-color: rgba(220, 20, 60, 0.8);
+	}
+
+	/* Active drag state */
+	.hand-card-slot:active :global(.card) {
+		transform: translateY(-60%) rotate(0deg) scale(1.3);
+		box-shadow:
+			0px 12px 35px rgba(220, 20, 60, 0.8),
+			0 0 60px rgba(220, 20, 60, 0.6);
 		cursor: grabbing;
 	}
 
-	.hand-card[draggable='false'] {
-		cursor: default;
-	}
-
 	.btn-end-turn {
-		padding: 14px 28px;
-		font-size: 16px;
+		padding: 10px 20px;
+		font-size: 14px;
 		font-weight: 700;
 		border: 2px solid var(--blood-red);
 		border-radius: 6px;
@@ -224,42 +264,22 @@
 		text-transform: uppercase;
 		letter-spacing: 1px;
 		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-		position: relative;
-		z-index: 2;
-		align-self: center;
 	}
 
 	.btn-end-turn:hover:not(:disabled) {
 		transform: translateY(-2px);
 		box-shadow:
 			0 6px 25px 0 var(--blood-glow),
-			0 0 30px var(--red-glow),
-			inset 0 1px 0 rgba(255, 255, 255, 0.2);
+			0 0 30px var(--red-glow);
 		border-color: var(--crimson);
 		background: linear-gradient(135deg, var(--blood-red) 0%, var(--crimson) 100%);
-	}
-
-	.btn-end-turn:active:not(:disabled) {
-		transform: translateY(0);
 	}
 
 	.btn-end-turn:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
-		transform: none;
-		box-shadow: none;
 		background: rgba(26, 26, 26, 0.8);
 		border-color: rgba(139, 0, 0, 0.5);
-	}
-
-	@keyframes active-glow {
-		0%,
-		100% {
-			box-shadow: 0 0 10px rgba(220, 20, 60, 0.3);
-		}
-		50% {
-			box-shadow: 0 0 20px rgba(220, 20, 60, 0.5);
-		}
 	}
 
 	@keyframes pulse-beat {
