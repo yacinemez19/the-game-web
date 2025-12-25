@@ -71,15 +71,15 @@ L'écran utilise un positionnement **Absolu** pour imiter un vrai plateau de jeu
 
 #### A. Les 4 Bases (Gauche)
 
-* Conteneur : `position: absolute; left: 5vw; top: 50%; transform: translateY(-50%);`
-* Flexbox vertical (`flex-direction: column`) avec un `gap: 2vh`.
-* Chaque base contient l'image de fond (`base-up.png`) et empile visuellement les cartes jouées par dessus.
+* Les 4 Bases sont alignées verticalement. Elles sont positionnées à gauche de l'écran.
+* Chaque base contient l'image de fond (`base-up.png`) ou (`base-down.png`) et empile visuellement les cartes jouées à leur droite.
 
 #### B. Titre & Branding (Haut-Droite)
 
 * Conteneur : `position: absolute; top: 5vh; right: 5vw; text-align: right;`
 * **Titre :** `font-family: var(--font-horror); color: var(--color-blood); font-size: 6vh; text-shadow: 2px 2px 10px black;` + `transform: rotate(-2deg);`
 * **Sous-titre :** `font-family: var(--font-typewriter); color: var(--color-bone); opacity: 0.8;`
+Le sous-tire doit être : Le jeu n'est pas votre amis.
 
 #### C. La Pioche (Bas-Droite)
 
@@ -191,7 +191,7 @@ Copiez ceci pour l'agent IA :
 > 3. **Styles :** Définis des variables CSS dans `:root` pour les couleurs (Rouge sang, Noir, Blanc os) et les dimensions des cartes.
 > 4. **Composant Carte :** Crée un composant `Card.svelte` stylisé avec du CSS pur. Il doit accepter une prop `style` pour gérer sa rotation et sa translation Y dynamiquement (pour l'effet éventail).
 > 5. **Effet Éventail :** Dans le composant `Hand.svelte`, utilise une logique JavaScript pour calculer une rotation (deg) et un décalage Y (px) pour chaque carte, afin qu'elles forment un arc de cercle naturel en bas de l'écran. Ajoute un effet `:hover` en CSS qui remet la carte droite et l'agrandit.
-> 6. **Polices :** Intègre 'Nosifer' (Titre), 'Special Elite' (Sous-titre) et 'Oswald' (Chiffres).
+> 6. **Polices :** Intègre `assets/fonts/AnotherDanger` (Titre), 'Special Elite' (Sous-titre) et 'Oswald' (Chiffres).
 > 7. **Z-Index :** Gère soigneusement les couches pour que la main du joueur passe toujours au-dessus du décor."
 > 
 >
