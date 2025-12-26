@@ -8,6 +8,8 @@
 	export let isMyTurn: boolean;
 	export let onEndTurn: () => void;
 	export let onDragStart: ((card: CardValue) => void) | undefined = undefined;
+	export let selectedCard: CardValue | null = null;
+	export let onCardClick: ((card: CardValue) => void) | undefined = undefined;
 
 	$: canEndTurn = isMyTurn && cardsPlayed >= minCardsToPlay;
 
@@ -16,6 +18,11 @@
 		event.dataTransfer.effectAllowed = 'move';
 		event.dataTransfer.setData('cardValue', card.toString());
 		onDragStart?.(card);
+	}
+
+	function handleCardClick(card: CardValue) {
+		if (!isMyTurn) return;
+		onCardClick?.(card);
 	}
 </script>
 
@@ -52,9 +59,12 @@
 		{#each cards as card, index (card + '-' + index)}
 			<li
 				class="hand-card-slot"
+				class:selected={selectedCard === card}
 				style="--index: {index}"
 				draggable={isMyTurn}
 				on:dragstart={(e) => handleCardDragStart(card, e)}
+				on:click={() => handleCardClick(card)}
+				on:keydown={(e) => e.key === 'Enter' && handleCardClick(card)}
 				role="button"
 				tabindex="0"
 			>
@@ -246,6 +256,19 @@
 			0px 12px 35px rgba(220, 20, 60, 0.8),
 			0 0 60px rgba(220, 20, 60, 0.6);
 		cursor: grabbing;
+	}
+
+	/* Selected state styling */
+	.hand-card-slot.selected {
+		z-index: 90;
+	}
+
+	.hand-card-slot.selected :global(.card) {
+		transform: translateY(-40%) rotate(calc(var(--curve) * -0.5)) scale(1.15);
+		box-shadow:
+			0px 0px 20px rgba(220, 20, 60, 0.8),
+			0px 0px 40px rgba(220, 20, 60, 0.4);
+		border: 2px solid var(--crimson);
 	}
 
 	.btn-end-turn {

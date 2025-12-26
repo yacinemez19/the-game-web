@@ -5,6 +5,8 @@
 	export let pile: Pile;
 	export let onCardDrop: ((cardValue: number, pileId: string) => void) | undefined = undefined;
 	export let isDragOver: boolean = false;
+	export let isSelectable: boolean = false;
+	export let onClick: (() => void) | undefined = undefined;
 
 	$: isAscending = pile.type === 'ASCENDING';
 	$: displayValue = pile.topCard;
@@ -15,7 +17,12 @@
 	class:drag-over={isDragOver}
 	class:ascending={isAscending}
 	class:descending={!isAscending}
+	class:selectable={isSelectable}
 	data-pile-id={pile.id}
+	on:click={() => isSelectable && onClick?.()}
+	on:keydown={(e) => isSelectable && e.key === 'Enter' && onClick?.()}
+	role="button"
+	tabindex={isSelectable ? 0 : -1}
 >
 	<div class="pile-content">
 		<!-- Base image -->
@@ -40,6 +47,15 @@
 		display: inline-flex;
 		align-items: center;
 		transition: all 0.3s ease;
+	}
+
+	.pile.selectable {
+		cursor: pointer;
+	}
+
+	.pile.selectable:hover .pile-card-container {
+		transform: scale(1.04);
+		filter: brightness(1.2);
 	}
 
 	.pile-content {

@@ -52,6 +52,25 @@
 	$: cardsPlayed = $gameState?.turnStats.cardsPlayed || 0;
 	$: minCards = $gameState?.config.minCardsToPlay || 2;
 
+	// Selection state for click-to-move
+	let selectedCard: CardValue | null = null;
+
+	function handleCardClick(card: CardValue) {
+		if (!isMyTurn) return;
+		if (selectedCard === card) {
+			selectedCard = null;
+		} else {
+			selectedCard = card;
+		}
+	}
+
+	function handlePileClick(pileId: string) {
+		if (selectedCard !== null && isMyTurn) {
+			playCard(selectedCard, pileId);
+			selectedCard = null;
+		}
+	}
+
 	// Drag state for piles
 	let draggedCard: CardValue | null = null;
 	let dragOverPileId: string | null = null;
@@ -59,6 +78,7 @@
 	function handleDragStart(card: CardValue) {
 		if (!isMyTurn) return;
 		draggedCard = card;
+		selectedCard = null; // Clear click selection when dragging starts
 	}
 
 	function handleDragOver(event: DragEvent, pileId: string) {
@@ -135,7 +155,12 @@
 					role="region"
 					aria-label="Pile {pile.id}"
 				>
-					<Pile {pile} isDragOver={dragOverPileId === pile.id} />
+					<Pile
+						{pile}
+						isDragOver={dragOverPileId === pile.id}
+						isSelectable={selectedCard !== null}
+						onClick={() => handlePileClick(pile.id)}
+					/>
 				</div>
 			{/each}
 		</div>
@@ -161,6 +186,8 @@
 			{isMyTurn}
 			onEndTurn={handleEndTurn}
 			onDragStart={handleDragStart}
+			{selectedCard}
+			onCardClick={handleCardClick}
 		/>
 	</div>
 {:else if $gameState && $gameState.status === 'VICTORY'}
