@@ -10,7 +10,7 @@ Le projet repose sur des technologies modernes pour garantir fluidité et réact
 
 - **Framework** : [SvelteKit](https://kit.svelte.dev/) (Svelte 5) pour une réactivité optimale.
 - **Communication Temps Réel** : [Socket.io](https://socket.io/) pour le multijoueur synchrone.
-- **Stylisation** : **CSS Natif (Scoped)**. Aucune bibliothèque de classes (pas de Tailwind), tout est sculpté à la main pour un contrôle total du design.
+- **Stylisation** : CSS Natif.
 - **Animations** : Transitions Svelte et calculs mathématiques pour l'effet de "fan curve" des cartes.
 - **Runtime** : [Node.js](https://nodejs.org/) avec [tsx](https://github.com/privatenumber/tsx) pour le serveur de développement.
 
