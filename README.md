@@ -4,15 +4,6 @@ Une implémentation web immersive et multijoueur du célèbre jeu de société *
 
 ---
 
-## 🌗 L'Atmosphère
-
-Ce n'est pas une simple application de cartes. **The Game Web** a été conçu pour instaurer une tension constante :
-- **Design Grunge** : Textures de bois noir, sang et papier vieilli.
-- **Typographie Horror** : Utilisation de polices sur-mesure pour une immersion totale.
-- **Animations Organiques** : Les cartes sont disposées en éventail et réagissent physiquement à vos interactions.
-
----
-
 ## 🛠️ Stack Technique
 
 Le projet repose sur des technologies modernes pour garantir fluidité et réactivité :
@@ -75,8 +66,3 @@ Accédez ensuite à `http://localhost:5173`.
 - `server-dev.ts` : Serveur de socket pour la gestion des parties en temps réel.
 - `/static/assets` : Textures et sons de l'ambiance horrifique.
 
----
-
-## ✒️ Crédits
-
-Projet développé avec amour, sang et CSS.
